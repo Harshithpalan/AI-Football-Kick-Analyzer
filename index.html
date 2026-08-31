@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Football Kick Analyzer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>AI Football Kick Analyzer</h1>
+            <p class="subtitle">Upload a video to analyze kicking technique</p>
+        </header>
+
+        <div class="main-content">
+            <div class="video-section">
+                <div class="video-wrapper" id="videoWrapper">
+                    <video id="video" playsinline></video>
+                    <canvas id="overlay"></canvas>
+                    <div class="placeholder" id="placeholder">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>
+                        </svg>
+                        <p>Drop video here or click to upload</p>
+                        <span>Supports MP4, WebM, MOV</span>
+                    </div>
+                    <input type="file" id="fileInput" accept="video/*" hidden>
+                </div>
+
+                <div class="controls">
+                    <button id="uploadBtn" class="btn btn-primary">Upload Video</button>
+                    <button id="analyzeBtn" class="btn btn-accent" disabled>Analyze Kick</button>
+                    <button id="resetBtn" class="btn btn-secondary" style="display:none;">Reset</button>
+                </div>
+
+                <div class="progress-bar" id="progressBar" style="display:none;">
+                    <div class="progress-fill" id="progressFill"></div>
+                    <span class="progress-text" id="progressText">Analyzing...</span>
+                </div>
+            </div>
+
+            <div class="results-section" id="resultsSection" style="display:none;">
+                <h2>Analysis Results</h2>
+
+                <div class="score-card main-score">
+                    <div class="score-circle" id="scoreCircle">
+                        <span class="score-value" id="totalScore">0</span>
+                        <span class="score-label">Overall Score</span>
+                    </div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon angle-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 20L4 4M4 20L20 20"/>
+                                <path d="M4 20L16 8" stroke-dasharray="4 2"/>
+                            </svg>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-label">Knee Angle</span>
+                            <span class="metric-value" id="kneeAngle">--</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon hip-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="6" r="3"/>
+                                <path d="M12 9v6M6 21l6-6 6 6"/>
+                            </svg>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-label">Hip Angle</span>
+                            <span class="metric-value" id="hipAngle">--</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon ankle-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2v8M8 12h8M12 14v8"/>
+                                <circle cx="12" cy="12" r="2"/>
+                            </svg>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-label">Ankle Angle</span>
+                            <span class="metric-value" id="ankleAngle">--</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon lean-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 4L20 20"/>
+                                <path d="M4 4v16"/>
+                                <path d="M4 4h16"/>
+                            </svg>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-label">Body Lean</span>
+                            <span class="metric-value" id="bodyLean">--</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon plant-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 22v-8"/>
+                                <path d="M8 14l4-4 4 4"/>
+                                <path d="M4 22h16"/>
+                            </svg>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-label">Plant Foot</span>
+                            <span class="metric-value" id="plantFoot">--</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon balance-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2L2 12h20L12 2z"/>
+                                <path d="M12 22V12"/>
+                            </svg>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-label">Balance</span>
+                            <span class="metric-value" id="balance">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feedback-section">
+                    <h3>Technique Feedback</h3>
+                    <ul id="feedbackList"></ul>
+                </div>
+
+                <div class="frame-nav">
+                    <button id="prevFrame" class="btn btn-small">Previous Frame</button>
+                    <span id="frameInfo">Frame 0 / 0</span>
+                    <button id="nextFrame" class="btn btn-small">Next Frame</button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Powered by MediaPipe Pose Estimation</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+    <script src="app.js"></script>
+</body>
+</html>
